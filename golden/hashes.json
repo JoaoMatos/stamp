@@ -1,0 +1,4 @@
+{
+  "auth=anonymous deploy=none locale=pt-PT": "sha256-01eee99fa05de168863919410a7e33d0deb93426cacc7a51481ced9338ebde37",
+  "auth=anonymous deploy=none locale=en": "sha256-c76bf05845773fe367c0d10875fd90bcc200cac4047032bc83d2ded0b2f52006"
+}

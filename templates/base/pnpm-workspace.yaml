@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+peerDependencyRules:
+  allowedVersions:
+    # The lint plugins that eslint-config-next uses work with ESLint 10 but
+    # have not declared it yet.
+    eslint: "10"

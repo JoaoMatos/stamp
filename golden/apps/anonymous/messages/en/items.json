@@ -1,0 +1,25 @@
+{
+  "title": "Your list",
+  "description": "Private to this browser. No account needed.",
+  "loading": "Loading your list…",
+  "empty": "Nothing here yet. Add your first item above.",
+  "newItemLabel": "New item",
+  "newItemPlaceholder": "What needs doing?",
+  "add": "Add",
+  "markDone": "Mark “{title}” as done",
+  "delete": "Delete “{title}”",
+  "remaining": {
+    "one": "{count} item left",
+    "other": "{count} items left"
+  },
+  "status": {
+    "added": "Item added.",
+    "updated": "Item updated.",
+    "deleted": "Item deleted."
+  },
+  "errors": {
+    "invalid_input": "Write a title with 1 to {max} characters.",
+    "not_found": "That item no longer exists.",
+    "unexpected": "That did not work. Check your connection and try again."
+  }
+}

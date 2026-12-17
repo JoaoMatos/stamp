@@ -1,0 +1,24 @@
+{
+  "name": "stamp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Generate a new web app from a fixed stack. Same options in, byte-identical project out. Built to be run by coding agents.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "stamp": "node src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"tests/*.test.ts\"",
+    "check": "pnpm typecheck && pnpm test",
+    "update:golden": "node scripts/update-golden.ts",
+    "update:locks": "node scripts/update-locks.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@11.22.0"
+}
