@@ -3,7 +3,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { EXIT } from "../src/errors.ts";
+import { EXIT, StampError } from "../src/errors.ts";
+import { AUTH_MODES, AVAILABLE, DEPLOY_TARGETS, LOCALES, normalizeOptions } from "../src/options.ts";
 import {
   CLI_PATH,
   type CreateOutput,
@@ -91,22 +92,52 @@ test("an error says what is accepted and shows a working example", (t) => {
   const cwd = tempDir(t);
   const error = parseOutput<ErrorOutput>(stamp(cwd, "create", "app", "--json")).error;
   assert.match(error.message, /--auth/);
-  assert.deepEqual(error.accepted, ["anonymous"]);
+  assert.deepEqual(error.accepted, ["none", "anonymous", "better-auth"]);
   assert.match(error.example ?? "", /^stamp create /);
 });
 
-test("a value that is planned but not built yet is refused, not half-generated", (t) => {
-  const cwd = tempDir(t);
-  for (const argv of [
-    ["--auth", "better-auth"],
-    ["--auth", "none"],
-    ["--auth", "anonymous", "--deploy", "railway"],
-  ]) {
-    const result = stamp(cwd, "create", "app", ...argv, "--json");
-    assert.equal(result.exitCode, EXIT.invalidArguments);
-    assert.match(parseOutput<ErrorOutput>(result).error.message, /not available in this version/);
+test("every value in the 0.1 contract is available, so nothing is refused as planned", () => {
+  assert.deepEqual(AVAILABLE.auth, AUTH_MODES);
+  assert.deepEqual(AVAILABLE.deploy, DEPLOY_TARGETS);
+  assert.deepEqual(AVAILABLE.locale, LOCALES);
+});
+
+test("a value in the contract that this version cannot generate is refused as planned, with what is available", () => {
+  const narrower = { auth: ["none", "anonymous"], deploy: ["none"], locale: ["pt-PT"] } as const;
+  const cases: Array<["auth" | "deploy" | "locale", Parameters<typeof normalizeOptions>[0]]> = [
+    ["auth", { name: "app", auth: "better-auth" }],
+    ["deploy", { name: "app", auth: "none", deploy: "railway" }],
+    ["locale", { name: "app", auth: "none", locale: "en" }],
+  ];
+  for (const [option, raw] of cases) {
+    assert.throws(
+      () => normalizeOptions(raw, narrower),
+      (error: unknown) => {
+        assert.ok(error instanceof StampError, option);
+        assert.equal(error.exitCode, EXIT.invalidArguments, option);
+        assert.match(error.message, new RegExp(`^--${option} \\S+ is planned but not available in this version`), option);
+        assert.deepEqual(error.details.accepted, narrower[option]);
+        return true;
+      },
+    );
   }
-  assert.deepEqual(readdirSync(cwd), []);
+  // A value outside the contract is invalid, not planned.
+  assert.throws(() => normalizeOptions({ name: "app", auth: "oauth" }, narrower), /Invalid value "oauth" for --auth/);
+  // The same inputs pass with what this version really has.
+  for (const [, raw] of cases) assert.doesNotThrow(() => normalizeOptions(raw));
+});
+
+test("--deploy railway creates the app with the Railway files, and verify accepts it", (t) => {
+  const cwd = tempDir(t);
+  const result = stamp(cwd, "create", "app", "--auth", "better-auth", "--deploy", "railway", "--json");
+  assert.equal(result.exitCode, EXIT.ok);
+  assert.equal(parseOutput<CreateOutput>(result).options.deploy, "railway");
+  assert.ok(existsSync(join(cwd, "app", ".railway", "railway.ts")));
+  assert.ok(existsSync(join(cwd, "app", "docs", "deploy", "railway.md")));
+
+  const verify = stamp(cwd, "verify", "app", "--json");
+  assert.equal(verify.exitCode, EXIT.ok);
+  assert.equal(parseOutput<VerifyOutput>(verify).ok, true);
 });
 
 test("errors go to stdout as JSON with --json, and to stderr as text without", (t) => {
@@ -142,7 +173,13 @@ test("create writes the app, reports the next commands and leaves no temporary f
   const output = parseOutput<CreateOutput>(result);
   assert.deepEqual(output.options, { name: "lista-demo", auth: "anonymous", deploy: "none", locale: "en" });
   assert.equal(output.path, join(cwd, "lista-demo"));
-  assert.deepEqual(output.next, ["cd lista-demo", "pnpm install --frozen-lockfile", "pnpm setup:local", "pnpm dev"]);
+  assert.deepEqual(output.next, [
+    "cd lista-demo",
+    "pnpm install --frozen-lockfile",
+    "pnpm setup:local",
+    "pnpm check",
+    "pnpm dev",
+  ]);
   assert.match(output.treeHash, /^sha256-[0-9a-f]{64}$/);
   assert.deepEqual(readdirSync(cwd), ["lista-demo"]);
   assert.ok(existsSync(join(cwd, "lista-demo", "stamp.json")));

@@ -1,4 +1,4 @@
-import type { AuthMode, Options } from "./options.ts";
+import type { AuthMode, DeployTarget, Options } from "./options.ts";
 
 /** Pinned so every generated app declares the same toolchain. */
 export const PACKAGE_MANAGER = "pnpm@11.22.0";
@@ -45,6 +45,7 @@ const BASE_SCRIPTS: Versions = {
   "db:generate": "drizzle-kit generate",
   "db:migrate": "node scripts/db-migrate.ts",
   dev: "node scripts/dev.ts",
+  evidence: "node scripts/evidence.ts",
   lint: "eslint --max-warnings 0",
   "setup:local": "node scripts/setup-local.ts",
   start: "next start",
@@ -54,20 +55,50 @@ const BASE_SCRIPTS: Versions = {
 };
 
 interface AuthVariant {
-  readonly layer: string;
+  /** Template layers this mode adds to `base`, in order. */
+  readonly layers: readonly string[];
+  /** Apps with the same dependencies share one stored lockfile. */
+  readonly lockSet: string;
   readonly dependencies: Versions;
   readonly devDependencies: Versions;
   readonly scripts: Versions;
 }
 
-const AUTH_VARIANTS: Partial<Record<AuthMode, AuthVariant>> = {
+const AUTH_VARIANTS: Record<AuthMode, AuthVariant> = {
+  none: {
+    layers: ["auth/none"],
+    lockSet: "core",
+    dependencies: {},
+    devDependencies: {},
+    scripts: { "db:seed": "node scripts/db-seed.ts" },
+  },
   anonymous: {
-    layer: "auth/anonymous",
+    layers: ["features/items", "auth/anonymous"],
+    lockSet: "core",
     dependencies: {},
     devDependencies: {},
     scripts: { "db:prune": "node scripts/db-prune.ts" },
   },
+  "better-auth": {
+    layers: ["features/items", "auth/better-auth"],
+    lockSet: "better-auth",
+    dependencies: { "better-auth": "1.7.30" },
+    devDependencies: {},
+    scripts: {},
+  },
 };
+
+/**
+ * A deploy target only adds files: the app itself is host-neutral and the
+ * same for every target. Tests hold every target to that.
+ */
+const DEPLOY_LAYERS: Record<DeployTarget, readonly string[]> = {
+  none: [],
+  railway: ["deploy/railway"],
+};
+
+/** Every stored lockfile, by name. */
+export const LOCK_SETS: readonly string[] = [...new Set(Object.values(AUTH_VARIANTS).map((variant) => variant.lockSet))];
 
 /**
  * What the generated `.gitignore` excludes. `verify` reads the same list to
@@ -108,12 +139,9 @@ export interface Variant {
 
 export function resolveVariant(options: Options): Variant {
   const auth = AUTH_VARIANTS[options.auth];
-  if (auth === undefined) {
-    throw new Error(`No templates for --auth ${options.auth}`);
-  }
   return {
-    layers: ["base", auth.layer],
-    lockSet: options.auth,
+    layers: ["base", ...auth.layers, ...DEPLOY_LAYERS[options.deploy]],
+    lockSet: auth.lockSet,
     dependencies: { ...BASE_DEPENDENCIES, ...auth.dependencies },
     devDependencies: { ...BASE_DEV_DEPENDENCIES, ...auth.devDependencies },
     scripts: { ...BASE_SCRIPTS, ...auth.scripts },

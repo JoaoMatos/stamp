@@ -1,0 +1,18 @@
+# Kept out of the image: installed and built output (the Dockerfile makes
+# its own), local configuration that may hold secrets, and test reports.
+.git
+node_modules
+.next
+out
+build
+coverage
+test-results
+playwright-report
+evidence
+.env
+.env.*
+*.tsbuildinfo
+next-env.d.ts
+*.pem
+*.log
+.DS_Store

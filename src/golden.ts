@@ -1,7 +1,7 @@
 import { type AuthMode, AVAILABLE, type DeployTarget, type Locale, normalizeOptions, type Options } from "./options.ts";
 
 /** Fixed, so a reference output only changes when the templates do. */
-const GOLDEN_NAME = "golden-app";
+export const GOLDEN_NAME = "golden-app";
 
 export interface Combination {
   readonly auth: AuthMode;

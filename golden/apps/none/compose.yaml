@@ -1,0 +1,24 @@
+# Local PostgreSQL for this project only. `pnpm setup:local` creates the
+# values below in .env.local and starts it. Not used in production.
+name: ${COMPOSE_PROJECT_NAME:?Run `pnpm setup:local` instead of calling docker compose directly}
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run `pnpm setup:local`}
+      POSTGRES_DB: app
+    ports:
+      # Loopback only: the database is not reachable from other machines.
+      - "127.0.0.1:${POSTGRES_PORT:?Run `pnpm setup:local`}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username app --dbname app"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:

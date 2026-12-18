@@ -9,7 +9,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 1 : 0,
-  reporter: [["list"]],
+  // In CI, also an HTML report with the trace of each failure, for the workflow to upload.
+  reporter: isCi ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL: E2E_BASE_URL,
     locale: "en-US",

@@ -6,20 +6,28 @@ It is built to be run by coding agents. When an agent is asked for a new web app
 
 ## Status
 
-Version 0.1.0 is in progress. Nothing is published.
+Version 0.1.0 is feature-complete. It is not tagged or published yet, and it has only run on macOS: the CI workflows are written but have not run.
 
-| Area | Available now | Planned for 0.1 |
-|---|---|---|
-| `--auth` | `anonymous` (private list, no account) | `none`, `better-auth` |
-| `--deploy` | `none` | `railway` |
-| `--locale` | `pt-PT`, `en` (both ship in every app; this sets the starting one) | |
-| Agent instructions | | Claude Code, Codex, Antigravity |
+| Area | Available now |
+|---|---|
+| `--auth` | `none` (public read-only catalogue), `anonymous` (private list, no account), `better-auth` (accounts with email and password, private list) |
+| `--deploy` | `none`, `railway` (configured, not validated in production) |
+| `--locale` | `pt-PT`, `en` (both ship in every app; this sets the starting one) |
+| Agent instructions | Claude Code, Codex, Antigravity: a standing instruction to use Stamp for new web apps, installed with `pnpm agents:install` ([agents/](agents/README.md)) |
 
-A value that is planned but not built is refused with a clear error. Stamp never generates a half-built app.
+Every value of the 0.1 contract is available. A value that enters the contract before it is built is refused with a clear error, so Stamp never generates a half-built app.
 
 ## The generated app
 
-Next.js 16, React 19, TypeScript, PostgreSQL, Drizzle, Zod 4, Tailwind CSS 4, shadcn/ui components, Vitest and Playwright, with pnpm and a local PostgreSQL in Docker Compose. It is ordinary code with no dependency on Stamp.
+Next.js 16, React 19, TypeScript, PostgreSQL, Drizzle, Zod 4, Tailwind CSS 4, shadcn/ui components, Vitest and Playwright, with pnpm and a local PostgreSQL in Docker Compose. Apps with accounts add Better Auth. It is ordinary code with no dependency on Stamp.
+
+Every app ships with what an agent needs to carry on and a person needs to trust the result:
+
+- `AGENTS.md`, a short map of the project with its commands, rules and features, pointing to guides in `docs/` for the usual next steps: replace the demo feature, add a route, add a migration, keep tests isolated, and deploy. Each guide is written against that app's own files.
+- `pnpm evidence`, which walks the app's main flow in a real browser against the test database and saves numbered screenshots and a Playwright trace in `evidence/`, which Git ignores.
+- `.github/workflows/ci.yml`, which installs from the lockfile, runs `pnpm check` and the browser tests against PostgreSQL on every push and pull request, with no secrets and no deploy. It is checked with actionlint but has not run on GitHub yet.
+
+Every app also has a production `Dockerfile` and a deploy guide, `docs/deploy/README.md`, that work on any host that runs containers. `--deploy railway` adds Railway's configuration (`.railway/railway.ts`) and `docs/deploy/railway.md`, and changes nothing else. Nobody has deployed with that configuration yet. Stamp never deploys anything.
 
 ## Use
 
@@ -27,7 +35,7 @@ Stamp needs Node.js 22.18 or newer and has no runtime dependencies, so it runs s
 
 ```bash
 node src/cli.ts describe --json
-node src/cli.ts create my-app --auth anonymous --json
+node src/cli.ts create my-app --auth better-auth --json
 node src/cli.ts verify my-app --json
 ```
 
@@ -46,12 +54,13 @@ node src/cli.ts verify my-app --json
 | `--dry-run` | Report what would be created without writing | Off |
 | `--json` | Machine-readable output, for results and for errors | Off |
 
-After `create`, the app is started with:
+After `create`, the app is set up, checked and started with:
 
 ```bash
 cd my-app
 pnpm install --frozen-lockfile
 pnpm setup:local
+pnpm check
 pnpm dev
 ```
 
@@ -82,11 +91,14 @@ Generation happens once. Stamp does not update an app that already exists.
 | `src/manifest.ts` | Dependencies, scripts and ignore rules per variant |
 | `src/record.ts` | The generation record, hashes and `verify` |
 | `templates/base/` | What every app has |
+| `templates/features/items/` | The private list, shared by the modes where each person has their own data |
 | `templates/auth/<mode>/` | What one identity mode adds, including its migrations |
+| `templates/deploy/<target>/` | What one deploy target adds. Only files; tests check that it changes nothing else |
 | `templates/locks/` | One stored lockfile per set of dependencies |
 | `golden/` | Reference hashes and reference apps |
 | `tests/` | Tests of the generator |
 | `scripts/` | Maintenance commands |
+| `agents/` | The standing instruction that tells coding agents to use Stamp, and how it is installed |
 
 Template layers only add files. Two layers writing the same path is an error. In templates, a leading `dot_` in a file name becomes `.` in the app, and files in a layer's `_parts/` folder are fragments of documents that several layers contribute to.
 
@@ -103,9 +115,14 @@ Maintenance commands. These are the only ones that use the network, and only peo
 |---|---|
 | `pnpm update:locks` | After changing a dependency version in `src/manifest.ts` |
 | `node scripts/update-migrations.ts <auth> <name>` | After changing a `db/schema.ts` template |
+| `node scripts/update-auth-schema.ts` | After changing the Better Auth version or its configuration. Rewrites the stored Better Auth tables |
 | `pnpm update:golden` | After any intended change to the output. Review the diff |
-| `node scripts/prove.ts` | Generates an app outside the repository, installs it, sets it up, runs its checks and browser tests, and verifies it. Needs Docker and `pnpm exec playwright install chromium` |
-| `node scripts/sync-work.ts` | Writes the templates over a working copy in `.work/` while editing them |
+| `node scripts/prove.ts [auth]` | Generates an app outside the repository, installs it, sets it up, runs its checks, browser tests and `pnpm evidence`, checks that Git sees exactly the generated files, and verifies it. Needs Docker and `pnpm exec playwright install chromium` |
+| `node scripts/prove-image.ts [auth]` | Builds the production image of a generated app, applies the migrations from it against a throwaway PostgreSQL, starts it and checks it over HTTP, then removes everything it created. Needs Docker with Buildx. Deploys nothing |
+| `node scripts/check-combinations.ts [auth...]` | For every combination of options: generate, `pnpm install --frozen-lockfile`, the app's `pnpm check`, and `verify` |
+| `node scripts/sync-work.ts [auth]` | Writes the templates over a working copy in `.work/` while editing them |
+| `pnpm prove:distribution` | Copies exactly what Git would ship to a new folder, installs it, runs `pnpm check`, creates one app per identity mode and compares their hashes with `golden/`. No Docker |
+| `pnpm agents:install` | Installs, updates or removes the instruction in `agents/` for each coding agent on this machine. See [agents/README.md](agents/README.md) |
 
 ## License
 

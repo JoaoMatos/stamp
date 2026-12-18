@@ -32,6 +32,7 @@ The session cookie is marked `Secure` in production, so a production build needs
 | `pnpm check` | Lint, type check, unit tests and production build |
 | `pnpm test` | Unit tests |
 | `pnpm test:e2e` | Browser tests against a production build and a separate test database. Install the browser once with `pnpm exec playwright install chromium` |
+| `pnpm evidence` | Shows that the app works: walks its main flow in a browser, against the test database, and saves a screenshot of each step and a trace in `evidence/` (ignored by Git) |
 | `pnpm db:generate` | Create a migration after editing `db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations to the database in `DATABASE_URL` |
 | `pnpm build`, `pnpm start` | Production build and server |
@@ -43,10 +44,14 @@ The app needs two things from its host: a PostgreSQL database in `DATABASE_URL`,
 - `GET /api/health` answers `200` when the process is up. It never touches the database.
 - `GET /api/ready` answers `200` when the database is reachable and `503` when it is not.
 
-Building does not need a database.
+Building does not need a database. The `Dockerfile` builds a production image that runs on any host that runs containers; [docs/deploy/README.md](docs/deploy/README.md) explains the variables, the release order and the checks.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request: it installs from the lockfile, runs `pnpm check`, starts PostgreSQL with `pnpm setup:local` and runs `pnpm test:e2e`. It needs no secrets and deploys nothing. When the browser tests fail, the Playwright report is attached to the run.
 
 ## Working with coding agents
 
-`AGENTS.md` describes the project for coding agents: commands, where things are, and the rules the code enforces.
+`AGENTS.md` describes the project for coding agents: commands, where things are, and the rules the code enforces. The guides in `docs/` cover the usual next steps, starting with [replacing the demo](docs/replace-the-demo.md).
 
 `stamp.json` records the generator version and options that created this project. It is only a record; the app does not read it.

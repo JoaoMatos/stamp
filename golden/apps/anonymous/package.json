@@ -14,6 +14,7 @@
     "db:migrate": "node scripts/db-migrate.ts",
     "db:prune": "node scripts/db-prune.ts",
     "dev": "node scripts/dev.ts",
+    "evidence": "node scripts/evidence.ts",
     "lint": "eslint --max-warnings 0",
     "setup:local": "node scripts/setup-local.ts",
     "start": "next start",

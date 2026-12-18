@@ -1,0 +1,53 @@
+# Checks every push and pull request the same way you do locally: install
+# from the lockfile, `pnpm check`, then the browser tests against PostgreSQL
+# started by `pnpm setup:local` in Docker. Uses no secrets and deploys nothing.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm version that package.json pins in "packageManager".
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      # Creates .env.local with local-only values, starts this project's
+      # PostgreSQL in Docker and applies the migrations, as on a laptop.
+      - run: pnpm setup:local
+
+      - run: pnpm test:e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14

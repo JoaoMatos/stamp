@@ -55,6 +55,9 @@ export function describe(): unknown {
         default: DEFAULTS.deploy,
         values: DEPLOY_TARGETS,
         available: AVAILABLE.deploy,
+        note:
+          "Every app has a host-neutral production Dockerfile and docs/deploy/README.md. A target only adds " +
+          "that host's configuration and guide, and never deploys. railway: configured, not validated in production.",
       },
       {
         name: "--locale",
@@ -110,7 +113,7 @@ export function describe(): unknown {
       "If an answer maps to an option that is not available, say so and offer the available ones.",
       "Never deploy the app unless the user asks for it.",
     ],
-    afterCreate: ["cd <name>", "pnpm install --frozen-lockfile", "pnpm setup:local", "pnpm dev"],
+    afterCreate: ["cd <name>", "pnpm install --frozen-lockfile", "pnpm setup:local", "pnpm check", "pnpm dev"],
     exitCodes: {
       [EXIT.ok]: "Success.",
       [EXIT.internal]: "Internal failure in Stamp.",

@@ -46,12 +46,22 @@ test("templates hold no real dotfiles, which package managers drop or rename", (
   }
 });
 
+/** What each shared layer must not import, because only some apps have it. */
+const ABSENT_FROM: ReadonlyArray<readonly [string, readonly string[]]> = [
+  ["base/", ["@/lib/identity", "@/lib/items", "@/lib/auth", "@/lib/catalog", "@/components/item-list"]],
+  // The list is shared by the modes with and without accounts, so it knows neither.
+  ["features/items/", ["@/lib/auth", "@/lib/identity/session", "@/lib/identity/token", "better-auth"]],
+];
+
 test("a layer never imports from a layer that may be absent", () => {
-  const base = templates().filter(([path]) => path.startsWith("base/"));
-  for (const [path, content] of base) {
-    if (!CODE.test(path)) continue;
-    for (const feature of ["@/lib/identity", "@/lib/items", "@/components/item-list"]) {
-      assert.ok(!content.includes(feature), `templates/${path} imports ${feature}, which only some apps have`);
+  for (const [layer, forbidden] of ABSENT_FROM) {
+    const files = templates().filter(([path]) => path.startsWith(layer));
+    assert.ok(files.length > 0, `templates/${layer} has no files`);
+    for (const [path, content] of files) {
+      if (!CODE.test(path)) continue;
+      for (const feature of forbidden) {
+        assert.ok(!content.includes(feature), `templates/${path} imports ${feature}, which only some apps have`);
+      }
     }
   }
 });

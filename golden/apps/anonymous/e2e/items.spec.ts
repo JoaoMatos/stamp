@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { openList } from "./support/visitor";
 
 async function addItem(page: Page, title: string) {
   await page.getByLabel("New item").fill(title);
@@ -8,7 +9,7 @@ async function addItem(page: Page, title: string) {
 
 test.describe("the private list", () => {
   test("an item survives being completed and the page being reloaded", { tag: "@mobile" }, async ({ page }) => {
-    await page.goto("/en");
+    await openList(page);
     await expect(page.getByText("Nothing here yet")).toBeVisible();
 
     await addItem(page, "Buy bread");
@@ -24,20 +25,20 @@ test.describe("the private list", () => {
     await expect(page.getByRole("checkbox", { name: "Mark “Buy bread” as done" })).toBeChecked();
   });
 
-  test("another browser starts with an empty list", async ({ page, browser }) => {
-    await page.goto("/en");
+  test("someone else starts with an empty list", async ({ page, browser }) => {
+    await openList(page);
     await addItem(page, "Only mine");
 
     const otherBrowser = await browser.newContext();
     const otherPage = await otherBrowser.newPage();
-    await otherPage.goto("/en");
+    await openList(otherPage);
     await expect(otherPage.getByText("Nothing here yet")).toBeVisible();
     await expect(otherPage.getByText("Only mine")).toHaveCount(0);
     await otherBrowser.close();
   });
 
   test("everything works from the keyboard", async ({ page }) => {
-    await page.goto("/en");
+    await openList(page);
     await expect(page.getByLabel("New item")).toBeEnabled();
     await page.getByLabel("New item").focus();
     await page.keyboard.type("Water the plants");
@@ -56,7 +57,7 @@ test.describe("the private list", () => {
   });
 
   test("a blank title is refused with a message and nothing is saved", async ({ page }) => {
-    await page.goto("/en");
+    await openList(page);
     await page.getByLabel("New item").fill("   ");
     await page.getByRole("button", { name: "Add" }).click();
 
@@ -66,7 +67,7 @@ test.describe("the private list", () => {
   });
 
   test("a title that is too long is refused", async ({ page }) => {
-    await page.goto("/en");
+    await openList(page);
     await page.getByLabel("New item").fill("a".repeat(121));
     await page.getByRole("button", { name: "Add" }).click();
 
@@ -75,7 +76,7 @@ test.describe("the private list", () => {
   });
 
   test("submitting twice in a row saves the item once", async ({ page }) => {
-    await page.goto("/en");
+    await openList(page);
     await page.getByLabel("New item").fill("Just once");
     await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
@@ -86,7 +87,7 @@ test.describe("the private list", () => {
   });
 
   test("the list is available in Portuguese", async ({ page }) => {
-    await page.goto("/pt-PT");
+    await openList(page, "pt-PT");
     await expect(page.getByRole("heading", { name: "A sua lista" })).toBeVisible();
     await page.getByLabel("Novo item").fill("Comprar pão");
     await page.getByRole("button", { name: "Adicionar" }).click();

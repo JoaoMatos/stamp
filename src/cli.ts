@@ -19,7 +19,7 @@ interface Outcome {
 const COMMANDS = ["describe", "create", "verify"] as const;
 
 function nextSteps(name: string): string[] {
-  return [`cd ${name}`, "pnpm install --frozen-lockfile", "pnpm setup:local", "pnpm dev"];
+  return [`cd ${name}`, "pnpm install --frozen-lockfile", "pnpm setup:local", "pnpm check", "pnpm dev"];
 }
 
 function runDescribe(argv: readonly string[]): Outcome {

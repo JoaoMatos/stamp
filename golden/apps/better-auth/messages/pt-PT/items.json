@@ -1,0 +1,25 @@
+{
+  "title": "A sua lista",
+  "description": "Esta lista é só sua.",
+  "loading": "A carregar a sua lista…",
+  "empty": "Ainda não há nada aqui. Adicione o primeiro item acima.",
+  "newItemLabel": "Novo item",
+  "newItemPlaceholder": "O que há para fazer?",
+  "add": "Adicionar",
+  "markDone": "Marcar «{title}» como concluído",
+  "delete": "Apagar «{title}»",
+  "remaining": {
+    "one": "{count} item por fazer",
+    "other": "{count} itens por fazer"
+  },
+  "status": {
+    "added": "Item adicionado.",
+    "updated": "Item atualizado.",
+    "deleted": "Item apagado."
+  },
+  "errors": {
+    "invalid_input": "Escreva um título com 1 a {max} caracteres.",
+    "not_found": "Esse item já não existe.",
+    "unexpected": "Não funcionou. Verifique a ligação e tente novamente."
+  }
+}

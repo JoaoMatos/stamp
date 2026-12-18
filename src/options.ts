@@ -8,20 +8,23 @@ export type AuthMode = (typeof AUTH_MODES)[number];
 export type DeployTarget = (typeof DEPLOY_TARGETS)[number];
 export type Locale = (typeof LOCALES)[number];
 
+/** Which values of the contract can be generated. `normalizeOptions` takes it so the refusal can be tested. */
+export interface Availability {
+  readonly auth: readonly AuthMode[];
+  readonly deploy: readonly DeployTarget[];
+  readonly locale: readonly Locale[];
+}
+
 /**
  * Values this version can generate. The full lists above are the 0.1
  * contract; a value that is in the contract but not here is rejected with a
  * message that says so, instead of producing a half-built app.
  */
 export const AVAILABLE = {
-  auth: ["anonymous"],
-  deploy: ["none"],
+  auth: ["none", "anonymous", "better-auth"],
+  deploy: ["none", "railway"],
   locale: ["pt-PT", "en"],
-} as const satisfies {
-  auth: readonly AuthMode[];
-  deploy: readonly DeployTarget[];
-  locale: readonly Locale[];
-};
+} as const satisfies Availability;
 
 export const DEFAULTS = {
   deploy: "none",
@@ -105,12 +108,15 @@ function pick<T extends string>(
   return match;
 }
 
-/** The only place raw input becomes options. Throws before anything is written. */
-export function normalizeOptions(raw: RawOptions): Options {
+/**
+ * The only place raw input becomes options. Throws before anything is
+ * written. `available` is always AVAILABLE outside the tests.
+ */
+export function normalizeOptions(raw: RawOptions, available: Availability = AVAILABLE): Options {
   return {
     name: validateName(raw.name),
-    auth: pick("auth", raw.auth, AUTH_MODES, AVAILABLE.auth, undefined),
-    deploy: pick("deploy", raw.deploy, DEPLOY_TARGETS, AVAILABLE.deploy, DEFAULTS.deploy),
-    locale: pick("locale", raw.locale, LOCALES, AVAILABLE.locale, DEFAULTS.locale),
+    auth: pick("auth", raw.auth, AUTH_MODES, available.auth, undefined),
+    deploy: pick("deploy", raw.deploy, DEPLOY_TARGETS, available.deploy, DEFAULTS.deploy),
+    locale: pick("locale", raw.locale, LOCALES, available.locale, DEFAULTS.locale),
   };
 }

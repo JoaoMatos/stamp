@@ -1,6 +1,4 @@
-## Rules the code enforces
-
-These fail `pnpm check`, so follow them from the start.
+## Rules that `pnpm check` enforces
 
 - Only `lib/` imports `db/`. Pages, routes and components call functions in `lib/`.
 - No type assertions (`as`), `any`, `@ts-ignore` or lint suppressions. Parse unknown data with Zod.
@@ -9,7 +7,7 @@ These fail `pnpm check`, so follow them from the start.
 
 ## Limits
 
-- Never log cookies, credentials, personal data or request bodies.
+- Never log cookies, credentials, secrets, personal data or request bodies.
 - Never reset or drop a database to recover from an error. Fix the migration and run it again.
 - `pnpm setup:local` only manages this project's local database. For any other database use `pnpm db:migrate`.
 - Do not deploy unless the user asks.

@@ -1,7 +1,7 @@
 const NO_STORE = { "cache-control": "no-store" };
 
 /** Error codes the API returns. The interface translates them; see `messages/`. */
-export type ProblemCode = "invalid_input" | "not_found" | "forbidden_origin" | "internal";
+export type ProblemCode = "invalid_input" | "unauthorized" | "not_found" | "forbidden_origin" | "internal";
 
 export function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: NO_STORE });

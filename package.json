@@ -14,7 +14,9 @@
     "test": "node --test \"tests/*.test.ts\"",
     "check": "pnpm typecheck && pnpm test",
     "update:golden": "node scripts/update-golden.ts",
-    "update:locks": "node scripts/update-locks.ts"
+    "update:locks": "node scripts/update-locks.ts",
+    "agents:install": "node scripts/install-agents.ts",
+    "prove:distribution": "node scripts/prove-distribution.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

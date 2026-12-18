@@ -1,0 +1,6 @@
+{
+  "title": "Catalogue",
+  "description": "Trees you can find in Portugal. This is example content.",
+  "loading": "Loading the catalogue…",
+  "empty": "The catalogue is empty. Run “pnpm db:seed” to add the example content."
+}

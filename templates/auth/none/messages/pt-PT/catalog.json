@@ -1,0 +1,6 @@
+{
+  "title": "Catálogo",
+  "description": "Árvores que se encontram em Portugal. Este conteúdo é de exemplo.",
+  "loading": "A carregar o catálogo…",
+  "empty": "O catálogo está vazio. Execute “pnpm db:seed” para adicionar o conteúdo de exemplo."
+}
