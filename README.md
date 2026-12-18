@@ -4,9 +4,32 @@ Stamp creates a new web app from a fixed stack. The same options always produce 
 
 It is built to be run by coding agents. When an agent is asked for a new web app, it runs Stamp instead of choosing a stack, so every project starts from the same base. Stamp never asks questions: the agent asks the user, then passes the answers as options.
 
+## Start a new app
+
+You do not run Stamp yourself. You set up your coding agent once, then ask it for an app.
+
+Once per machine, with Node.js 22.18 or newer:
+
+```bash
+git clone https://github.com/JoaoMatos/stamp.git
+cd stamp
+node scripts/install-agents.ts
+```
+
+This tells Claude Code, Codex and Antigravity to use Stamp for new web apps. It writes one instruction file per agent and nothing else; [agents/README.md](agents/README.md) says where, and how to remove it. Keep the `stamp` folder where it is: the agents run Stamp from it.
+
+Then, for every new app:
+
+1. Start Docker. The app's local database runs in it. You also need pnpm.
+2. Open your agent in the folder where you keep your projects. Stamp creates the app in a new folder there.
+3. Describe the app in your own words, for example: *"A web app where people sign up and keep a list of the books they read."* Do not name a framework or a database.
+4. Answer what your description left open. There are at most three questions: who uses the app and whether each person has their own data, which language the interface starts in, and where it will be hosted.
+5. Confirm the options the agent shows you. It then creates the app, installs it, starts the database, runs the checks and starts the app at a local address.
+6. Ask for the real feature. The new app is a working app with a small demo in it. Its `AGENTS.md` and the guides in `docs/` tell the agent how to replace the demo, add a page and change the database.
+
 ## Status
 
-Version 0.1.0 is feature-complete. It is not tagged or published yet, and it has only run on macOS: the CI workflows are written but have not run.
+Version 0.1.0 is feature-complete. It is not tagged or published yet. CI runs the generator's checks on Linux, macOS and Windows, and proves one generated app per identity mode on Linux.
 
 | Area | Available now |
 |---|---|
