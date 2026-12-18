@@ -9,7 +9,7 @@
     "deploy": "none",
     "locale": "pt-PT"
   },
-  "treeHash": "sha256-c1904ead100142668ce99627c26046b1355d9954925038bdb6e0fc6a775ba5e3",
+  "treeHash": "sha256-a5d02822b1e4f0ae3307a50c4bd7c9fa0745780443393d817ff3bc4314140356",
   "files": {
     ".dockerignore": "c0111b2ef16f9c2269145b264fefcfa98434a92f5ccb6887ddf38ebc7970b72a",
     ".env.example": "24aff809b94c26e4f7d4e2caf11a13f8ad3eaccbbea63d6ea1349c81a24f2d99",
@@ -54,7 +54,7 @@
     "e2e/health.spec.ts": "952f8cbecc37f0ca863bdf4b7e8e5cf729d29557616e7682f63265f9b71b0e58",
     "e2e/identity.spec.ts": "79466d5fb7198435543bb05e44790d454c7e5ae867cc57f5487d1b074b877710",
     "e2e/items.spec.ts": "cfe67f9e3035750fb07e404b98f61d0b3302e481996a1b1d3f3c24a864748288",
-    "e2e/locale.spec.ts": "8cd1afe9fe9a689e80306a3ab41734cdecdb06a82dc238dfc9f5f1dee1487b7e",
+    "e2e/locale.spec.ts": "178cb1de12e083e10eca6b85cce9cb163b4a91b7d67d860a0617091676333bf5",
     "e2e/support/db.ts": "0104bff7ff8b7351b58dacf0e8c83d58d7af92cd16010ebf2c8dfc9e8182a5db",
     "e2e/support/env.ts": "a264779cd3a9c94e98864d7b17b0caaf8b96bcfd716ba136e45952aec93c813a",
     "e2e/support/global-setup.ts": "a4b0df110669b16d95054d4ddfddeebb8e95a21ff5212c9f34e15ee55cf3647b",

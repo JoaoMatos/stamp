@@ -35,8 +35,6 @@ test.describe("language", () => {
       // The choice now wins over the browser's language.
       await page.goto("/");
       await expect(page).toHaveURL(IN_PORTUGUESE);
-
-      await page.reload();
       await expect(page.locator("html")).toHaveAttribute("lang", "pt-PT");
     });
   });

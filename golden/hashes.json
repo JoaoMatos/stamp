@@ -1,14 +1,14 @@
 {
-  "auth=none deploy=none locale=pt-PT": "sha256-20dfef57adf1f1fcecfb534fe64700f617941a861ea0682a11c4734a014803e8",
-  "auth=none deploy=none locale=en": "sha256-5d9861337081db89f12b0dd86fd7a6df30e5a6a2978f001975985ddb42b2558c",
-  "auth=none deploy=railway locale=pt-PT": "sha256-4d220e2ff709e821311a20fe67da90501e4b20dc684768b67127a1c6c8e91925",
-  "auth=none deploy=railway locale=en": "sha256-09604140cab16f4ba398f233c6ac03494b7e5cccb01884b6b173f25d96e879b4",
-  "auth=anonymous deploy=none locale=pt-PT": "sha256-c1904ead100142668ce99627c26046b1355d9954925038bdb6e0fc6a775ba5e3",
-  "auth=anonymous deploy=none locale=en": "sha256-75514004699656906ddf72b240a79bb14e5ccfc4d1c9d9c9ce9e62661737eaa1",
-  "auth=anonymous deploy=railway locale=pt-PT": "sha256-592f2d69368184c8a8f31b3d570e6e9048eb89b0c5082744bca197c146f7103e",
-  "auth=anonymous deploy=railway locale=en": "sha256-83ff5d90d006d66b9adf96e497b416017bb9b608b401adaa73c9ad531ade214c",
-  "auth=better-auth deploy=none locale=pt-PT": "sha256-a9374800b438b3d9574e29fc13203d864b039ad8cb8cfb5431cd5a7ebbed36da",
-  "auth=better-auth deploy=none locale=en": "sha256-4c421868472875282af032a4c5b19eab585058236faca5de057637cd021e0cca",
-  "auth=better-auth deploy=railway locale=pt-PT": "sha256-5de38e99606909033e0161e6578df5391c98119613cf014ab59a459491ac5e88",
-  "auth=better-auth deploy=railway locale=en": "sha256-5c1d182c7960a30af5981d9967a1da14dbe81dfdb769ff3272b4d9cfb7a75650"
+  "auth=none deploy=none locale=pt-PT": "sha256-d2b1970ebb2b628076889c492368632527505db2ded83eb3c350a533094210cb",
+  "auth=none deploy=none locale=en": "sha256-691c966adf52a72f50a7e42ec387527ef60d4f83143caa1ff4a3af93a7236656",
+  "auth=none deploy=railway locale=pt-PT": "sha256-398cf3214383dec2d934c445efa7988ec99b2f01c7f79ab86da29ed675b1119b",
+  "auth=none deploy=railway locale=en": "sha256-f673e17197087127f02a599774bfd5342376550bd4e3fbd39d7f492ff3168b2c",
+  "auth=anonymous deploy=none locale=pt-PT": "sha256-a5d02822b1e4f0ae3307a50c4bd7c9fa0745780443393d817ff3bc4314140356",
+  "auth=anonymous deploy=none locale=en": "sha256-b2f87af497a4812aeb5345c7f0fb9da9108dbd1a71d0a20a09fa600a829591e0",
+  "auth=anonymous deploy=railway locale=pt-PT": "sha256-d3092212ed7a120e3670e85c4bd03fcc14e4ef2a2495647db4d6e6be3246b7a5",
+  "auth=anonymous deploy=railway locale=en": "sha256-1b071d0721afe973aa896a6608f6327b196c667c5c6ad916f46fae90f1cfdd88",
+  "auth=better-auth deploy=none locale=pt-PT": "sha256-06fb48b087a92042bcc00cbf78fdea9736dfc8d1304fad76a49dca4010c64843",
+  "auth=better-auth deploy=none locale=en": "sha256-82e849e53ce588d2a28f1df88d2661abc95c69f6270586290072847bb62cdb3a",
+  "auth=better-auth deploy=railway locale=pt-PT": "sha256-d056967b8db0e793fcb637431f71980afff8831e5dc8eb0a365f90edc832d3a9",
+  "auth=better-auth deploy=railway locale=en": "sha256-606afc596a74bab93019f83ba9306b04d9623cd3e4b6ccd6f9d446aa9c0a0541"
 }
