@@ -29,7 +29,7 @@ Then, for every new app:
 
 ## Status
 
-Version 0.1.0 is feature-complete. It is not tagged or published yet. CI runs the generator's checks on Linux, macOS and Windows, and proves one generated app per identity mode on Linux.
+Version 0.1.0 is feature-complete and tagged `v0.1.0`. It is not published as a package: it runs from a Git checkout. CI runs the generator's checks on Linux, macOS and Windows, and proves one generated app per identity mode on Linux.
 
 | Area | Available now |
 |---|---|

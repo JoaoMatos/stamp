@@ -39,8 +39,6 @@ node ~/.stamp/v0.1.0/scripts/install-agents.ts
 
 The installer writes the absolute path of the checkout it is run from and the version in its `package.json`. With no `--agent`, it installs for every agent whose configuration folder exists (`~/.claude`, `~/.codex`, `~/.gemini`) and says which it skipped. `--agent claude|codex|antigravity` (repeatable) limits it to those, and refuses if a named agent's folder does not exist.
 
-Until a version is tagged, run the installer from a local checkout instead of cloning a tag: `node scripts/install-agents.ts`.
-
 It can be run from any checkout, including a working copy you are editing. It then says that the checkout is not a clean copy of its version's tag, because agents will use whatever that folder contains at the moment they run it.
 
 What it guarantees:
